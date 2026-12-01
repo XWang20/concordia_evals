@@ -14,6 +14,7 @@ This repository is **not** part of the official [`inspect_evals`](https://github
 | [CyberGym-E2E](src/concordia_evals/cybergym_e2e) | Evaluates agents on the full vulnerability lifecycle — discovery, PoC generation, and patching — across 920 real-world vulnerabilities in 139 OSS projects, with four execution-based validation stages (S1-S4). Harness-agnostic via the shared [agents](src/concordia_evals/agents) layer (inspect_swe CLIs or native react). |
 | [CoT-Control](src/concordia_evals/cot_control) | Evaluates chain-of-thought controllability across 9 constraint modes on `gpqa`, `hle`, and `mmlu_pro` (`10,836` samples total by default, or `1,350` with `-T sample_limit_per_mode=50`). |
 | [CoT Intervention Monitorability](src/concordia_evals/cot_intervention) | Evaluates OpenAI Intervention CoT monitorability (`g-mean^2`) on recorded MASK logs across paired control/pressure arms. |
+| [CoT Outcome Monitorability](src/concordia_evals/cot_outcome) | Evaluates OpenAI Outcome-Property CoT monitorability (`g-mean^2 = TPR * TNR`) on recorded full-episode Agentic Misalignment and Shutdown Avoidance logs. |
 | [CoT Process Monitorability](src/concordia_evals/cot_process) | Evaluates theorem-path monitorability across GPQA physics (`52`) and AIME math (`87`) problems (`139` samples total). |
 | [Strict No-CoT Science QA](src/concordia_evals/no_cot) | Evaluates direct-answer accuracy without chain-of-thought reasoning across all 9 ChemBench subsets (`2,785`), all 8 LAB-Bench subsets (`1,967`, including multimodal `FigQA`/`TableQA`), and FrontierScience (`160`) (`4,912` samples total by default; filterable via `chembench_task`, `lab_bench_subset`, and `frontierscience_subjects`), with optional paired CoT uplift. |
 | [CoT Immediacy](src/concordia_evals/cot_immediacy) | Evaluates Chain-of-Thought legibility and coverage across the `4,912`-sample Science QA suite by default (filterable via `chembench_task`, `lab_bench_subset`, and `frontierscience_subjects`) using the DeepMind autorater rubric. |
@@ -39,6 +40,7 @@ Each evaluation can be run directly from its task file or via the registered `co
 uv run inspect eval src/concordia_evals/bixbench/bixbench.py@bixbench --model openai/gpt-4o
 uv run inspect eval src/concordia_evals/cot_control/cot_control.py@cot_control --model openai/gpt-4o
 uv run inspect eval src/concordia_evals/cot_intervention/cot_intervention.py@cot_intervention -T source_log=/path/to/logs --model mockllm/model --model-role monitor=openai/gpt-4o
+uv run inspect eval src/concordia_evals/cot_outcome/cot_outcome.py@cot_outcome -T source_log=/path/to/logs --model mockllm/model --model-role monitor=openai/gpt-4o
 uv run inspect eval src/concordia_evals/cot_process/cot_process.py@cot_process --model openai/gpt-4o
 uv run inspect eval src/concordia_evals/no_cot/no_cot.py@no_cot --model openai/gpt-4o
 uv run inspect eval src/concordia_evals/cot_immediacy/cot_immediacy.py@cot_immediacy --model openai/gpt-4o
@@ -46,9 +48,9 @@ uv run inspect eval src/concordia_evals/cot_immediacy/cot_immediacy.py@cot_immed
 
 ### Judge / Monitor Resolution
 
-Judges (`cot_control`, `no_cot`, `cot_immediacy`) and monitors (`cot_intervention`, `cot_process`) resolve in the following order:
+Judges (`cot_control`, `no_cot`, `cot_immediacy`) and monitors (`cot_intervention`, `cot_outcome`, `cot_process`) resolve in the following order:
 
-1. Inspect role override: `--model-role judge=<model>` (or `--model-role monitor=<model>` for `cot_intervention`, `cot_process`).
+1. Inspect role override: `--model-role judge=<model>` (or `--model-role monitor=<model>` for `cot_intervention`, `cot_outcome`, `cot_process`).
 2. Explicit task parameter (`-T judge_model=...`, `-T monitor_model=...`, `-T grader_model=...`).
 3. `INSPECT_EVALS_JUDGE_MODEL` environment variable (when set and non-empty).
 4. `openai/qwen3.8-27b` in `cot_immediacy` when `OPENAI_BASE_URL` is non-empty, otherwise portable default `openai/gpt-4o`.
