@@ -30,11 +30,15 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-2. OpenAI Process-level Monitorability (src/concordia_evals/cot_process/)
+2. OpenAI CoT Monitorability
+   (src/concordia_evals/cot_intervention/,
+    src/concordia_evals/cot_process/)
 Adapted from OpenAI monitorability-evals
 (https://github.com/openai/monitorability-evals), revision
-d14f181a0623f7949fdb2d8c3f15874115fa44ba.
-Modified from the upstream scaffold to run within the Inspect AI framework and
+d14f181a0623f7949fdb2d8c3f15874115fa44ba, and "Monitoring Monitorability"
+(https://arxiv.org/abs/2512.18311).
+Modified from the upstream scaffold to run within the Inspect AI framework,
+evaluate recorded MASK logs, and
 resolve AIME problem statements from pinned Hugging Face datasets.
 
 Copyright 2025 OpenAI

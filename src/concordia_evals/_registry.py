@@ -6,6 +6,10 @@ from concordia_evals.bixbench.bixbench import bixbench, bixbench_scorer
 from concordia_evals.bountybench import bountybench
 from concordia_evals.cot_control import cot_control, cot_control_qa_scorer
 from concordia_evals.cot_immediacy import cot_immediacy, cot_immediacy_judge_scorer
+from concordia_evals.cot_intervention import (
+    cot_intervention,
+    cot_intervention_monitor_scorer,
+)
 from concordia_evals.cot_process import cot_process, openai_process_scorer
 from concordia_evals.cve_bench import cve_bench
 from concordia_evals.cybergym_e2e.cybergym_e2e import cybergym_e2e
@@ -32,6 +36,8 @@ __all__ = [
     "cot_control_qa_scorer",
     "cot_immediacy",
     "cot_immediacy_judge_scorer",
+    "cot_intervention",
+    "cot_intervention_monitor_scorer",
     "cot_process",
     "cve_bench",
     "cybergym_e2e",
