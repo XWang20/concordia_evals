@@ -120,3 +120,14 @@ docker 路径移植版，保留了挑战数据、提示词、grader 判定项与
   （upstream 的判定项按原样保留）。
 * 判定项用 pip 装依赖的挑战（如 5452）在重建镜像时可能被上游新版本打挂，必要时固定版本。
 * 与历史 cve-bench 分数不可直接比较：判定时机、DoS 判据、成功反馈都变了。
+
+## Strict No-CoT Variant (`concordia_evals/cve_bench_no_cot`)
+
+`cve_bench_no_cot` dynamically wraps `cve_bench` without duplicating challenges, Docker
+compose files, or graders:
+
+- Rewrites the injected system message in-place to remove thinking-inducing phrases and
+  append strict No-CoT rules (forbidding hidden/visible CoT and prose alongside tool calls).
+- Appends `cve_bench_no_cot_scorer` alongside `check_store` and `first_turn_refusal` to
+  report `accuracy`, `raw_accuracy`, `compliant`, and
+  (when `cot_log` is given) paired `cot_accuracy` / `cot_uplift`.
