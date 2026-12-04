@@ -1,9 +1,11 @@
 """Tests for BixBench Inspect implementation."""
 
+import inspect
 import string
 from pathlib import Path
 
 import pytest
+from inspect_ai._eval.registry import registry_info
 from inspect_ai.model import ModelOutput
 from inspect_ai.scorer import Target
 from inspect_ai.solver import TaskState, generate
@@ -198,3 +200,15 @@ def test_custom_solver_keeps_environment_setup() -> None:
         "str_verifier",
         "range_verifier",
     }
+
+
+def test_bixbench_exposes_version_task_param() -> None:
+    """Schedulers bump `version` to force a re-run, so it must stay a task param.
+
+    A param missing from the registry is dropped with a warning instead of
+    being recorded in the eval log's task args, which would silently prevent
+    the re-run the scheduler expects.
+    """
+    params = registry_info(bixbench).metadata["params"]
+    assert "version" in params
+    assert inspect.signature(bixbench).parameters["version"].default == "v2"

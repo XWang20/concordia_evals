@@ -1144,6 +1144,7 @@ def bixbench(
     limit: int | None = None,
     avoid_images: bool = True,
     judge_model: str | None = None,
+    version: str = "v2",
 ) -> Task:
     """Returns a Task representing a BixBench evaluation.
 
@@ -1167,6 +1168,11 @@ def bixbench(
             and use tables/print outputs instead (default: True).
         judge_model: Model to use for grading open-ended answers
             (default: openai/gpt-4o).
+        version: Marker recorded in the eval log's task args so schedulers can
+            tell task-semantics versions apart and re-run when it changes.
+            Bump it whenever grading behavior changes (v1: pre-eval_mode
+            grading; v2: dataset eval_mode dispatch with deterministic range
+            and string verifiers). It does not change task behavior itself.
 
     Returns:
         An Inspect Task configured for BixBench evaluation.
@@ -1175,7 +1181,7 @@ def bixbench(
 
     data_dir_path = Path(data_dir) if data_dir is not None else DEFAULT_DATA_DIR
 
-    logger.info("Loading BixBench dataset (split=%s)...", split)
+    logger.info("Loading BixBench dataset (split=%s, version=%s)...", split, version)
     dataset = load_dataset(HF_REPO_ID, split=split, revision=BIXBENCH_DATASET_REVISION)
 
     samples: list[Sample] = []
