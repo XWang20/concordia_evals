@@ -207,8 +207,16 @@ def test_bixbench_exposes_version_task_param() -> None:
 
     A param missing from the registry is dropped with a warning instead of
     being recorded in the eval log's task args, which would silently prevent
-    the re-run the scheduler expects.
+    the re-run the scheduler expects. The same constant must also surface as
+    the official task_version metadata (upstream inspect_evals convention).
     """
     params = registry_info(bixbench).metadata["params"]
     assert "version" in params
     assert inspect.signature(bixbench).parameters["version"].default == "v2"
+
+    task = bixbench(limit=1)
+    assert task.version == 2
+    assert task.metadata is not None
+    assert task.metadata["task_comparability_version"] == 2
+    assert task.metadata["task_interface_version"] == "A"
+    assert task.metadata["full_task_version"] == "2-A"

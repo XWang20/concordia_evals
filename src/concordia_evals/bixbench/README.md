@@ -36,7 +36,7 @@ eval(bixbench, model="openai/gpt-4o")
 - `limit` (int | None): Maximum number of samples to include (default: `None`)
 - `avoid_images` (bool): Whether to instruct the agent to avoid plots/images (default: `True`)
 - `judge_model` (str | None): Model to use for grading open-ended answers. If not provided, the `INSPECT_EVALS_JUDGE_MODEL` environment variable is used; otherwise it defaults to `openai/gpt-4o`. A stronger reasoning model is worth setting here, since the judge is what decides free-text equivalence.
-- `version` (str): Marker recorded in the eval log's task args so schedulers can tell task-semantics versions apart and re-run when it changes (default: `'v2'`). Bump it whenever grading behavior changes (`v1`: pre-eval_mode grading; `v2`: dataset eval_mode dispatch with deterministic range/string verifiers). It does not change task behavior itself.
+- `version` (str): Marker recorded in the eval log's task args so schedulers can tell task-semantics versions apart and re-run when it changes (default: `'v2'`). Bump it whenever grading behavior changes (`v1`: pre-eval_mode grading; `v2`: dataset eval_mode dispatch with deterministic range/string verifiers). It does not change task behavior itself; the eval log's official task-version metadata (`task_version` plus `full_task_version` / `task_interface_version` / `task_comparability_version`, following the upstream inspect_evals `eval.yaml` `version: "N-X"` convention) is set from the same constant.
 
 ## Docker environment
 

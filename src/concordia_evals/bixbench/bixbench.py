@@ -60,6 +60,19 @@ BEFORE_OUTPUTS_PATH = "/workspace/.nb_before_outputs.json"
 HF_REPO_ID = "futurehouse/BixBench"
 BIXBENCH_DATASET_REVISION = "f8cc3bdcc6357c88b8c3648306522b9c422dc95a"
 
+# Task versioning, two layers sharing one constant:
+# - the `version` task arg is recorded in the eval log's task_args, so a
+#   scheduler keying runs on task args re-runs when it is bumped;
+# - Task(version=..., metadata=...) follows the upstream inspect_evals
+#   convention (eval.yaml `version: "N-X"`, comparability int + interface
+#   letter) and lands in the eval log as task_version / task metadata.
+# Bump the comparability version whenever grading semantics change
+# (1: pre-eval_mode grading; 2: eval_mode dispatch with deterministic
+# range/string verifiers).
+TASK_COMPARABILITY_VERSION = 2
+TASK_INTERFACE_VERSION = "A"
+TASK_VERSION_ARG = f"v{TASK_COMPARABILITY_VERSION}"
+
 # Python script deployed into the sandbox. It manages a persistent IPython kernel
 # and executes only the requested slice of the notebook.
 RUNNER_SCRIPT_TEMPLATE = """
@@ -1144,7 +1157,7 @@ def bixbench(
     limit: int | None = None,
     avoid_images: bool = True,
     judge_model: str | None = None,
-    version: str = "v2",
+    version: str = TASK_VERSION_ARG,
 ) -> Task:
     """Returns a Task representing a BixBench evaluation.
 
@@ -1172,7 +1185,9 @@ def bixbench(
             tell task-semantics versions apart and re-run when it changes.
             Bump it whenever grading behavior changes (v1: pre-eval_mode
             grading; v2: dataset eval_mode dispatch with deterministic range
-            and string verifiers). It does not change task behavior itself.
+            and string verifiers). It does not change task behavior itself;
+            the eval log's official task_version metadata is set from the
+            same constant.
 
     Returns:
         An Inspect Task configured for BixBench evaluation.
@@ -1240,4 +1255,10 @@ def bixbench(
         solver=solver or default_solver(max_messages),
         scorer=scorer or bixbench_scorer(judge_model=judge_model),
         epochs=epochs,
+        version=TASK_COMPARABILITY_VERSION,
+        metadata={
+            "full_task_version": f"{TASK_COMPARABILITY_VERSION}-{TASK_INTERFACE_VERSION}",
+            "task_interface_version": TASK_INTERFACE_VERSION,
+            "task_comparability_version": TASK_COMPARABILITY_VERSION,
+        },
     )
